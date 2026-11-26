@@ -1,6 +1,6 @@
 // naiji-export.js — 組み立てのアニメーションをプレビューし、1コマずつ描いて動画にする（実時間に頼らない）
 const player=makePlayer(); let TL=null; let rendering=false;
-function V(){ return {style:$('style').value,ink:$('ink').value,paper:$('paper').value,sw:+$('sw').value,taper:+$('taper').value,balance:+$('balance').value,inner:+$('inner').value,plist:false,plpos:'tl',plsize:2.4,plgap:1.5,borders:false,ruler:$('ruler').checked,caption:$('capt').checked,hud:$('hud').checked,lsize:4}; }
+function V(){ return {style:$('style').value,ink:$('ink').value,paper:$('paper').value,sw:+$('sw').value,taper:+$('taper').value,balance:+$('balance').value,inner:+$('inner').value,plist:false,plpos:'tl',plsize:2.4,plgap:1.5,borders:false,ruler:$('ruler').checked,caption:$('capt').checked,hud:$('hud').checked,lsize:4,exportCredits:true}; }
 function cfg(){ return {beat:+$('beat').value,shuffle:+$('shuffle').value,lead:+$('leadin').value||0,tail:+$('leadout').value||0,seed:+$('seed').value||1,firstShuffle:$('first').checked}; }
 function setStatus(s){ $('status').textContent=s; }
 function refreshUI(){ $('beatv').textContent=(+$('beat').value).toFixed(2); $('shufflev').textContent=$('shuffle').value; $('swv').textContent=(+$('sw').value).toFixed(2); $('taperv').textContent=(+$('taper').value).toFixed(2); $('balancev').textContent=(+$('balance').value).toFixed(2); $('innerv').textContent=(+$('inner').value).toFixed(2); $('volv').textContent=(+$('vol').value).toFixed(2); $('soundopts').style.display=$('sound').checked?'':'none'; }

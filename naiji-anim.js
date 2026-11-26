@@ -97,6 +97,7 @@ function drawAnim(svg,v,tl,t){ const {seg,te}=animAt(tl,t); const X0=-18,Y0=-18,
   // キャプション（設計図）：決まったところから埋まる
   if(v.caption)drawAnimCaption(svg,v,tl,st,X0,X1,Y1,seg.kind==='end');
   if(v.hud&&phase){ const hc=mix(v.ink,v.paper,0.45); const tx=txt(svg,X1-7,Y0+15.5,phase,2.6,hc,'end'); tx.setAttribute('font-weight','700'); }
+  if(v.exportCredits)ExportCredits.decorate(svg,{project:'naiji',paper:v.paper});
   return seg; }
 
 // 設計図：層 i のトークン列（候補中は候補の骨格・候補の字、未決定の葉は空の枠）

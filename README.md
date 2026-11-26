@@ -25,6 +25,7 @@ repeat a few layers down; what comes out is a character that does not exist.
 | `naiji-anim.js` | 組み立てのシーケンス（タイムライン・候補の抽選・描画・音） |
 | `kvg_all.json` | KanjiVG 6,984 字の筆画・部品木（`src/build_kvg_all.py` で生成） |
 | `ids.json` | 6,517 字の IDS（`src/build_ids.py` で生成。cjkvi-ids の [J] 優先） |
+| `export-credits.js` | 出力内の出典・ライセンス表示 |
 | `mono.woff2`, `mono-bold.woff2` | JetBrains Mono (OFL 1.1) |
 | `mp4-muxer.js`, `webm-muxer.js` | [mp4-muxer](https://github.com/Vanilagy/mp4-muxer), [webm-muxer](https://github.com/Vanilagy/webm-muxer) (MIT) |
 
@@ -43,6 +44,8 @@ repeat a few layers down; what comes out is a character that does not exist.
 自作コードは MIT License。外部ライブラリ・フォント・データには、それぞれの配布条件が適用されます。
 
 [出典・第三者ライセンス](THIRD_PARTY_NOTICES.md)に、対象ファイルと JSON 内の範囲、著作権表示、加工内容、元データを記載しています。原文は `licenses/` に同梱しています。
+
+SVG・PNG・Series・動画には出典とライセンスを下端に2列・2行で小さく自動表示します。SVG には埋め込みフォントの OFL 原文も含めます。
 
 画像・動画を公開するときの表示例は [credits.txt](credits.txt)、画面から読める案内は [出典・ライセンス](https://ogrew.github.io/naiji/credits.html)を参照してください。
 

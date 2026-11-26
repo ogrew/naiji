@@ -110,7 +110,7 @@ function render(){ const svg=$('stage'); const v=V(); svg.innerHTML=''; const X0
   if(!layers.length||!layers[0].ch)return;
   MS=[]; const g=drawLayer(0,v,T_ID); if(g)svg.appendChild(g);
   // キャプション（合成物の IDS）
-  const ct=compositeIDS(0); { const str=ct?toStr(ct):''; const ex=str?charOfIDS(str):null; const cap=$('caption'); if(cap)cap.textContent=str?(str+(ex?'   = '+ex+'  (in Unicode)':'   not in Unicode')):''; } if(ct&&v.caption)drawCaption(svg,ct,v,X0,X1,Y1); if(v.plist)drawPartsList(svg,v,X0,Y0,X1,Y1); if(!v.exporting&&window.afterRender)afterRender(v); }
+  const ct=compositeIDS(0); { const str=ct?toStr(ct):''; const ex=str?charOfIDS(str):null; const cap=$('caption'); if(cap)cap.textContent=str?(str+(ex?'   = '+ex+'  (in Unicode)':'   not in Unicode')):''; } if(ct&&v.caption)drawCaption(svg,ct,v,X0,X1,Y1); if(v.plist)drawPartsList(svg,v,X0,Y0,X1,Y1); if(v.exportCredits)ExportCredits.decorate(svg,{project:'naiji',paper:v.paper}); if(!v.exporting&&window.afterRender)afterRender(v); }
 // 変換（拡大縮小＋平行移動のみ）：{a,d,e,f} … x' = a*x+e, y' = d*y+f
 const T_ID={a:1,d:1,e:0,f:0}; const tp=(M,q)=>[M.a*q[0]+M.e, M.d*q[1]+M.f]; const tbox=(M,b)=>{const p=tp(M,[b[0],b[1]]),q=tp(M,[b[2],b[3]]);return [Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])];};
 const tmul=(M,N)=>({a:M.a*N.a, d:M.d*N.d, e:M.a*N.e+M.e, f:M.d*N.f+M.f}); // M∘N（先に N）

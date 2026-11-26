@@ -29,15 +29,15 @@ This project uses data derived from KANJIDIC2, copyright James William Breen and
 
 - Copyright (c) 2014-2017 CJKVI Database. Based on CHISE IDS Database.
 - 出典：[CJKVI-IDS](https://github.com/cjkvi/cjkvi-ids) / [CHISE](https://www.chise.org/ids/)
-- 対象：`kvg_all.json` の `op` と `ids.json`。
+- 対象：`ids.json`。`kvg_all.json` の未使用の `op` は 2026-11-26 に削除した。
 - CJKVI-IDS の `ids.txt` は CHISE の条件を引き継ぐ。[CJKVI の説明](third-party/cjkvi-ids/README.md)と[CHISE の説明・免責](third-party/chise/README.md)を同梱。
 - `ids.json` の著作権・加工内容は [ids.json.license](ids.json.license) にも記載。
 - 本配布では従来どおり GPLv2 の条件を適用する。[GPLv2 原文](licenses/GPL-2.0.txt)を同梱。
-- 加工：`ids.json` は、[J] を優先して IDS を選び、KanjiVG に字形がある字に絞った JSON。`op` は各字の最上位の構造演算子を抽出した表。
+- 加工：`ids.json` は、[J] を優先して IDS を選び、KanjiVG に字形がある字に絞った JSON。削除前の `op` は各字の最上位の構造演算子を抽出した表。
 - 対応する入力：[third-party/cjkvi-ids/ids.txt](third-party/cjkvi-ids/ids.txt)。元の著作権表示を保持した入力を、GPLv2 で再配布する。
-- 加工方法：`src/build_ids.py`・`src/build_kvg_all.py`。
+- 加工方法：`src/ids.py`・`src/build_ids.py`。削除前の `op` の生成方法は Git の過去の版に記録されている。
 
-2026-11-26 に、公開済みの加工済み JSON と入力データを照合し、上記の加工内容を文書化した。今回の文書整備ではデータを再生成していない。元の加工日は配布物に記録されていない。
+2026-11-26 に、公開済みの加工済み JSON と入力データを照合し、上記の加工内容を文書化した。データ全体は再生成していない。同日の追加対応で、未使用の `op` だけを `kvg_all.json` から削除し、生成スクリプトからも該当処理を削除した。元の加工日は配布物に記録されていない。
 
 この表は出典ごとの範囲を示すものです。複数の出典を持つ JSON ファイル全体を MIT として再利用することはできません。
 
@@ -63,7 +63,7 @@ This project uses data derived from KANJIDIC2, copyright James William Breen and
 
 | 入力 | 照合した版 | 確認結果 |
 |---|---|---|
-| CJKVI-IDS `ids.txt` | [`86b4d16159f0079437870408f0ca186e529015db`](https://github.com/cjkvi/cjkvi-ids/blob/86b4d16159f0079437870408f0ca186e529015db/ids.txt) | `ids.json` と `op` の抽出結果が既存 JSON と全件一致 |
+| CJKVI-IDS `ids.txt` | [`86b4d16159f0079437870408f0ca186e529015db`](https://github.com/cjkvi/cjkvi-ids/blob/86b4d16159f0079437870408f0ca186e529015db/ids.txt) | `ids.json` の抽出結果が全件一致。削除前の `op` も全件一致 |
 | kanji-data `kanji.json` | [`00fd7079c3890f430759536f91aa5e854ec0ca4f`](https://github.com/davidluzgouveia/kanji-data/blob/00fd7079c3890f430759536f91aa5e854ec0ca4f/kanji.json) | `info` の抽出結果が既存 JSON と全件一致 |
 
 照合結果は、当初その版から生成したという履歴の証明とは区別します。今回取得したライセンス文書の URL と SHA-256 は [licenses/sources.json](licenses/sources.json) に記録しています。
@@ -74,8 +74,10 @@ This project uses data derived from KANJIDIC2, copyright James William Breen and
 - 読み・意味も掲載するときは KANJIDIC2・EDRDG・CC BY-SA 4.0 を表示してください。
 - IDS データ自体を抜粋・再配布するときは、CJKVI-IDS / CHISE の表示・GPL 原文・加工内容と日付を保持してください。
 - クレジットは作品の説明欄、展示キャプション、配布物に同梱する文書など、作品を受け取る人が確認できる場所に置いてください。
-- フォントファイルを含む SVG などを再配布するときは、[JetBrains Mono の著作権表示と OFL 原文](licenses/JetBrains-Mono-OFL.txt)を添えてください。
+- フォントファイルを含む SVG などを再配布するときは、[JetBrains Mono の著作権表示と OFL 原文](licenses/JetBrains-Mono-OFL.txt)を保持してください。naiji が書き出す SVG には全文をメタデータとして含めます。
 
-[公開用クレジット例](credits.txt)を用意しています。作品の内容に合う行を使ってください。出力ファイルへのクレジット自動埋め込みは行っていません。
+[公開用クレジット例](credits.txt)を用意しています。作品の内容に合う行を使ってください。出力には、字形の出典・加工した旨・ライセンスと、この案内への URL を下端に2列・2行で小さく自動表示します。動画では全フレーム、Series のタイルでは全体に一度だけ表示します。
+
+SNS で公開するときは、トリミングやスタンプでクレジットを隠さないでください。クレジットを切り取る場合は、投稿の説明欄などで同じ情報を確認できるようにしてください。SNS の利用規約との整合は、利用するサービスごとに確認してください。
 
 画像・動画全体にどの条件が及ぶかは、含まれる素材と加工の内容によります。自作コードの MIT License だけを根拠に、第三者の素材に由来する部分を独占的な条件で配布することはできません。
