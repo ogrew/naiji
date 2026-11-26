@@ -113,7 +113,7 @@ function drawAnimCaption(svg,v,tl,st,X0,X1,Y1,end){ const toks=animTokens(tl,st,
     else if(c==='·'){ const p=document.createElementNS(NS,'path'); p.setAttribute('d','M0,0h10v10h-10z'); p.setAttribute('transform','translate('+x+','+(y-u)+') scale('+(u/10)+')'); p.setAttribute('stroke-dasharray','1.4 0.9'); p.setAttribute('stroke',mix(v.ink,v.paper,0.7)); g.appendChild(p); }
     else { const tx=document.createElementNS(NS,'text'); tx.setAttribute('x',x); tx.setAttribute('y',y-0.3); tx.setAttribute('font-size',u*1.05); tx.setAttribute('font-family','"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif'); tx.setAttribute('fill',tk.cand?mix(v.ink,v.paper,0.6):col); tx.setAttribute('stroke','none'); tx.textContent=c; g.appendChild(tx); }
     x+=tw+gap; });
-  if(end){ const ct=compositeIDS(0); const str=ct?toStr(ct):''; const ex=str?charOfIDS(str):null; const cp=c=>'U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'); const tx=txt(svg,(X0+X1)/2,Y1-5.2,ex?('in Unicode  '+ex+'  '+cp(ex)):'not in Unicode',2.6,col,'middle'); tx.setAttribute('font-weight','700'); } }
+  if(end){ const ct=compositeIDS(0); const str=ct?toStr(ct):''; const ex=str?charOfIDS(str):null; const cp=c=>'U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'); const tx=txt(svg,(X0+X1)/2,Y1-7.2,ex?('in Unicode  '+ex+'  '+cp(ex)):'not in Unicode',2.6,col,'middle'); tx.setAttribute('font-weight','700'); tx.setAttribute('stroke',v.paper); tx.setAttribute('stroke-width',0.7); tx.setAttribute('paint-order','stroke fill'); } }
 
 // ---------- 音（rigo と同じ矩形波） ----------
 const SND={tick:[1800,'square',0.012,0.08], low:[700,'square',0.02,0.1], relay:[320,'square',0.03,0.18], end:[520,'square',0.06,0.15]};

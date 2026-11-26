@@ -45,7 +45,7 @@ repeat a few layers down; what comes out is a character that does not exist.
 
 [出典・第三者ライセンス](THIRD_PARTY_NOTICES.md)に、対象ファイルと JSON 内の範囲、著作権表示、加工内容、元データを記載しています。原文は `licenses/` に同梱しています。
 
-SVG・PNG・Series・動画には出典とライセンスを下端に2列・2行で小さく自動表示します。SVG には埋め込みフォントの OFL 原文も含めます。
+SVG・PNG・Series・動画には下部中央に `credits: ogrew.github.io/naiji/credits.html` の1行を小さく自動表示します。SVG には埋め込みフォントの OFL 原文も含めます。
 
 画像・動画を公開するときの表示例は [credits.txt](credits.txt)、画面から読める案内は [出典・ライセンス](https://ogrew.github.io/naiji/credits.html)を参照してください。
 
