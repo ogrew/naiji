@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>naiji</title>
+<style>
+@font-face{font-family:'Mono';src:url('mono.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Mono';src:url('mono-bold.woff2') format('woff2');font-weight:700;font-display:swap}
+:root{--fg:#111;--mute:#777;--line:#ddd;--paper:#fff;--bg:#f4f4f4}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.5 -apple-system,"Helvetica Neue",Arial,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--fg)}
+header{border-bottom:1px solid var(--line);color:var(--mute);background:var(--paper)}
+.bar{padding:8px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.toggle{margin-left:auto}
+.bar .ttl{font-family:'Mono',ui-monospace,monospace;font-weight:700;letter-spacing:.08em;color:var(--fg)}
+label{display:flex;gap:6px;align-items:center;white-space:nowrap;flex:none}
+label b{display:inline-block;min-width:3.2em;text-align:right;font-family:'Mono',ui-monospace,monospace;font-weight:500;font-variant-numeric:tabular-nums}
+button,select,input[type=text],input[type=number]{font:inherit;border:1px solid var(--line);background:var(--paper);color:var(--fg);padding:4px 8px;border-radius:2px}
+button{cursor:pointer} button:hover{border-color:var(--fg)} button.on{background:var(--fg);color:var(--paper)} button:disabled{opacity:.35;cursor:default}
+input[type=range]{width:90px;flex:none} input[type=number]{width:52px}
+.hint{color:var(--mute);font-size:12px}
+main{display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:0}
+#left{border-right:1px solid var(--line);background:var(--paper);padding:10px 14px;overflow:auto;max-height:calc(100vh - 160px)}
+#right{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+svg{width:min(92vw,70vh);aspect-ratio:1;background:var(--paper);display:block}
+#caption{font-family:'Mono',ui-monospace,monospace;font-size:14px;color:var(--fg);word-break:break-all;text-align:center;max-width:min(92vw,70vh)}
+.layer{border:1px solid var(--line);border-radius:2px;padding:8px 10px;margin-bottom:8px}
+#sgrid{display:grid;gap:6px;margin:0 0 10px 0}
+#sgrid svg{width:100%;height:auto;display:block;border:1px solid var(--line);cursor:pointer;background:var(--paper)}
+#sgrid svg.cur{outline:2px solid #2a7fff;outline-offset:-2px}
+.layer.sel{border-color:#2a7fff;box-shadow:inset 0 0 0 1px #2a7fff}
+.lh{display:flex;gap:8px;align-items:baseline;margin-bottom:6px}
+.ll{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ll select{max-width:230px;font-family:'Mono',ui-monospace,monospace}
+.chars{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;max-height:150px;overflow:auto}
+.chars button{padding:2px 6px;font-size:15px;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;line-height:1.4}
+.slots{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:6px;color:var(--mute)}
+.slots button{font-size:15px;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;padding:2px 8px}
+.slots button.na{text-decoration:line-through}
+button.rnd{font-size:13px;font-family:inherit}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.actions.sub{margin:0 0 10px 0;padding-left:10px;border-left:2px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:64px;background:var(--paper)}
+.seg button.on{background:var(--fg);color:var(--paper)}
+.row{padding:5px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:var(--mute);border-top:1px dashed var(--line)}
+header{background:var(--bg)}
+.bar{background:var(--paper);border-bottom:1px solid var(--line)}
+.cat{font-family:'Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg);width:60px;flex:none}
+@media (max-width:820px){ main{grid-template-columns:1fr} #left{border-right:0;border-bottom:1px solid var(--line);max-height:none} #right{order:-1} }
+</style></head><body>
+<header>
+ <div class="bar"><span class="ttl">naiji</span>
+  <span class="cat">Export</span>
+  <label>Size <select id="size"><option value="1080">1080</option><option value="2160" selected>2160</option><option value="4320">4320</option></select></label>
+  <button id="svgbtn">SVG</button><button id="pngbtn">PNG</button> <button id="exportbtn" title="組み立てのアニメーションを書き出す">▶ Export</button>
+  <span id="status" class="hint">loading…</span>
+  <button id="settoggle" class="toggle">Settings</button>
+ </div>
+ <div id="settings">
+ <div class="row"><span class="cat">Glyph</span>
+  <label>Style <select id="style"><option value="round">round</option><option value="flat">flat</option><option value="hair">hairline</option><option value="brush">brush (taper)</option><option value="nib">nib (thin H / thick V)</option></select></label>
+  <label>Stroke <input id="sw" type="range" min="0.5" max="8" step="0.25" value="3"></label>
+  <label>Taper <input id="taper" type="range" min="0" max="1" step="0.05" value="0.25"><b id="taperv">0.25</b></label>
+  <label>Balance <input id="balance" type="range" min="0" max="1" step="0.05" value="0.7"><b id="balancev">0.70</b></label>
+  <label>Inner <input id="inner" type="range" min="0.6" max="1" step="0.05" value="0.9"><b id="innerv">0.90</b></label>
+  <label>Ink <input id="ink" type="color" value="#111111"></label>
+  <label>Paper <input id="paper" type="color" value="#ffffff"></label>
+  <input id="lsize" type="hidden" value="4">
+ </div>
+ <div class="row"><span class="cat">Pool</span>
+  <label>Scope <select id="scope"><option value="joyo">常用</option><option value="jinmei">常用＋人名用</option><option value="all" selected>全部</option></select></label>
+  <label><input id="contain" type="checkbox" checked> 元の部品を含む字に限る</label>
+  <label><input id="enclose" type="checkbox"> 囲み系のみ</label>
+  <label>Slot <select id="slotpreset" title="流し込み先として認める枠の形"><option value="1.25,35">square（正方形に近い枠だけ）</option><option value="1.5,30" selected>normal（本物の字と同じ潰れ方まで）</option><option value="1.8,25">loose（細長い枠も）</option></select></label>
+  <input id="tol" type="hidden" value="1.5"><input id="minsz" type="hidden" value="30">
+ </div>
+ <div class="row"><span class="cat">Overlay</span>
+  <label><input id="borders" type="checkbox"> Boxes</label>
+  <label><input id="ruler" type="checkbox" checked> Ruler</label>
+  <label><input id="capt" type="checkbox" checked> IDS</label>
+  <label><input id="plist" type="checkbox" checked> Parts list</label>
+  <label>at <select id="plpos"><option value="tl" selected>左上</option><option value="tr">右上</option><option value="bl">左下</option><option value="br">右下</option></select></label>
+  <label>Size <input id="plsize" type="range" min="1.5" max="4.5" step="0.1" value="2.4"><b id="plsizev">2.4</b></label>
+  <label>Line <input id="plgap" type="range" min="1.0" max="2.5" step="0.05" value="1.5"><b id="plgapv">1.50</b></label>
+ </div>
+ </div>
+</header>
+<main>
+ <div id="left">
+  <div class="actions">
+   <span class="seg" id="mode"><button data-m="auto" class="on">Auto</button><button data-m="manual">Manual</button><button data-m="series">Series</button></span>
+  </div>
+  <div class="actions sub" id="autoctl"><label>layers <input id="an" type="number" min="1" max="8" value="4"></label> <button id="auto">⚄ New</button></div>
+  <div class="actions sub" id="manctl" style="display:none"><button id="add">+ Layer</button> <button id="clear">Clear</button></div>
+  <div class="actions sub" id="serctl" style="display:none"><select id="grid"><option value="2">2×2</option><option value="3" selected>3×3</option></select> <button id="gnew">⚄ New</button> <button id="gcell" title="選択中のコマだけ引き直す">⚄ Cell</button> <span class="hint">export</span> <button id="gsvgbtn">SVG</button><button id="gpngbtn">PNG</button></div>
+  <div id="sgrid"></div>
+  <label id="adepthw" style="display:none">depth <select id="adepth"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option></select></label>
+  <button id="autoadd" style="display:none">⚄ Add</button>
+  <div id="layers"></div>
+</div>
+ </div>
+ <div id="right">
+  <svg id="stage" viewBox="-18 -18 145 145"></svg>
+  <div id="caption"></div>
+ </div>
+</main>
+<script src="naiji-core.js"></script>
+<script src="nest.js"></script>
+</body></html>

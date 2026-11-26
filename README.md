@@ -1,0 +1,48 @@
+# naiji — 無い字
+
+漢字の骨格（IDS）を選び、その骨格を持つ字を選び、葉をひとつ選んで、そこに次の字を流し込む。
+それを何層か繰り返して、Unicode に無い一文字を作る。
+
+pick a skeleton (IDS), a kanji that has it, one of its leaves — and nest another kanji there.
+repeat a few layers down; what comes out is a character that does not exist.
+
+## 使い方
+
+- **Auto**: 層の数を決めて ⚄ New。骨格と字と葉をランダムに引いて入れ子にする
+- **Manual**: 層ごとに depth / 骨格 / 字 / 葉を自分で選ぶ。字や葉を変えても、下の層が条件を満たすなら残る
+- **Series**: 骨格はそのまま、字だけ引き直した変種を 2×2 / 3×3 に並べる。コマを選んで位置だけ微調整し、タイルで書き出す
+- キャンバス上で字をクリック → 層を選択。ドラッグで移動、ホイール／ピンチで拡大縮小
+- **SVG / PNG**: 静止画。IDS の設計図と `in Unicode` / `not in Unicode` の判定が入る
+- **▶ Export**: 組み立てのアニメーション（構造のシャッフル → 部品のシャッフル → 決定 → 次の層）を 1080×1080 / 30fps の MP4（H.264 + AAC）に書き出す。音は同じ時刻表から合成して埋め込む
+
+## ファイル
+
+| file | |
+|---|---|
+| `index.html` / `nest.js` | 通常ページ（Auto / Manual / Series） |
+| `naiji-export.html` / `naiji-export.js` | 録画ページ |
+| `naiji-core.js` | 装置の中身：IDS の木・KanjiVG の部品・入れ子の変換・描画 |
+| `naiji-anim.js` | 組み立てのシーケンス（タイムライン・候補の抽選・描画・音） |
+| `kvg_all.json` | KanjiVG 6,984 字の筆画・部品木（`src/build_kvg_all.py` で生成） |
+| `ids.json` | 6,517 字の IDS（`src/build_ids.py` で生成。cjkvi-ids の [J] 優先） |
+| `mono.woff2`, `mono-bold.woff2` | JetBrains Mono (OFL 1.1) |
+| `mp4-muxer.js`, `webm-muxer.js` | [mp4-muxer](https://github.com/Vanilagy/mp4-muxer), [webm-muxer](https://github.com/Vanilagy/webm-muxer) (MIT) |
+
+ビルド工程はない。静的ファイルをそのまま置けば動く（GitHub Pages など）。
+`kvg_all.json` は 19 MB（gzip 後 6 MB）。
+
+## データと謝辞
+
+- 字形・部品の木：[KanjiVG](https://kanjivg.tagaini.net/) © Ulrich Apel — [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- IDS：[CJKVI-IDS](https://github.com/cjkvi/cjkvi-ids) の `ids.txt`（[CHISE](http://www.chise.org/) IDS の派生。CHISE の条件＝GPLv2 に従う）
+- 読み・意味：[KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) © [EDRDG](https://www.edrdg.org/) — [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)（[kanji-data](https://github.com/davidluzgouveia/kanji-data) 経由）
+- フォント：[JetBrains Mono](https://www.jetbrains.com/lp/mono/) — SIL OFL 1.1
+
+## ライセンス
+
+このリポジトリのコード（`*.js`, `*.html`, `src/`）は MIT License。
+`kvg_all.json` は KanjiVG と KANJIDIC2 の派生物なので CC BY-SA（3.0 / 4.0）に、`ids.json` は CJKVI-IDS / CHISE の派生物なので GPLv2 に従う（データのみ。コードには及ばない）。
+
+## 関連
+
+- [rigo](https://ogrew.github.io/rigo/) — 漢字を部品にほどき、部品を別の字へ渡す装置
