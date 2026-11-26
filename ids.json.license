@@ -1,0 +1,17 @@
+Copyright (c) 2014-2017 CJKVI Database. Based on CHISE IDS Database.
+SPDX-License-Identifier: GPL-2.0-only
+
+This is a modified data extract from CJKVI-IDS / CHISE, not the original ids.txt.
+Changes: choose the [J] IDS when available; otherwise choose the first IDS;
+remove locale tags; keep entries with an IDS operator and a KanjiVG glyph;
+serialize the selected character-to-IDS mapping as JSON.
+First publication in naiji: 2026-11-26.
+Modification details documented and verified against the included input: 2026-11-26.
+The date of the earlier transformation was not recorded in the supplied package.
+
+Provided without warranty. See licenses/GPL-2.0.txt for the full license.
+Corresponding input: third-party/cjkvi-ids/ids.txt
+Transformation: src/ids.py and src/build_ids.py
+Additional upstream notices: third-party/cjkvi-ids/README.md,
+third-party/chise/README.md and THIRD_PARTY_NOTICES.md.
+Redistribute this notice, the upstream notices and the license with the data.
