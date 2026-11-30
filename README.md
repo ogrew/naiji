@@ -52,3 +52,4 @@ SVG・PNG・Series・動画には下部中央に `credits: ogrew.github.io/naiji
 ## 関連
 
 - [rigo](https://ogrew.github.io/rigo/) — 漢字を部品にほどき、部品を別の字へ渡す装置
+- [jigumi](https://ogrew.github.io/jigumi/) — 漢字の部品をブロックとして敷き詰める装置
