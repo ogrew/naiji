@@ -46,36 +46,63 @@ function autoFill(L,i){ const mustContainFlag=$('contain').checked; const prev=l
   const areas=ok.map(k=>{const b=slots[k].g.bb;return (b[2]-b[0])*(b[3]-b[1]);}); const ta=areas.reduce((a,b)=>a+b,0); let y=Math.random()*ta; L.slot=ok[0]; for(let k=0;k<ok.length;k++){y-=areas[k];if(y<=0){L.slot=ok[k];break;}} return true; }
 function autoN(n){ const start=layers.length; const last=layers[start-1]; if(last&&(!last.ch||last.slot==null)){ layers.length=start-1; } for(let k=0;k<n;k++){ const L={depth:+$('adepth').value,skel:null,ch:null,slot:null}; layers.push(L); let got=false; for(let tries=0;tries<25;tries++){ if(!autoFill(L,layers.length-1))break; if(L.cont||k===n-1){got=true;break;} } /* 続けられる字が引けるまで引き直す */ if(!got){ if(!L.ch){layers.pop();} break; } } renderLayers(); render(); }
 
-// ---------- 系列（骨格は同じ、パーツ違い） ----------
-function variantOf(tpl){ const must0=$('contain').checked; const out=[]; const n=tpl.filter(l=>l.ch).length;
-  for(let i=0;i<n;i++){ const T=tpl[i]; const sk=T.skel||skel(layerTree(T)); const prev=out[i-1]; const need=(must0&&prev&&prev.slot!=null)?leafName(leaves(layerTree(prev))[prev.slot]):null;
-    const rows=skelOptions(T.depth,need,new Set(out.map(l=>l.ch))).filter(r=>r.k===sk); if(!rows.length)return null; const hasNext=i+1<n; const nsk=hasNext?(tpl[i+1].skel||skel(layerTree(tpl[i+1]))):null;
-    const cand=rows[0].chars.slice().sort(()=>Math.random()-0.5).slice(0,12); let L=null;
+// ---------- 系列（部首・部品を固定して、残りを引き直す） ----------
+// pin（層ごと）: {m:'skel'} 骨格だけ同じ / {m:'keep'} 字ごと固定 / {m:'part',k} 骨格と k 番目の葉を固定（同じ位置に同じ部品）
+let LN={}; const leafNamesOf=(ch,depth)=>LN[depth+ch]||(LN[depth+ch]=leaves(truncate(expand(ch,6),depth)).map(leafName));
+// 部首（の近似）：流し込み先でない葉のうち、同じ骨格・同じ位置でいちばん多くの字と共有されるもの（語 → 言、頭 → 頁、問 → 門）
+function radicalPin(L,hasNext){ const names=leafNamesOf(L.ch,L.depth); const sk=L.skel||skel(layerTree(L)); const pool=(SK[L.depth]||buildSkeletons(L.depth))[sk]||[];
+  let best=null; names.forEach((nm,k)=>{ if(hasNext&&k===L.slot)return; const cnt=pool.filter(c=>leafNamesOf(c,L.depth)[k]===nm).length; if(cnt>=2&&(!best||cnt>best.cnt))best={k,cnt}; });
+  return best?{m:'part',k:best.k}:{m:'skel'}; }
+function presetPins(base,mode){ return base.map((L,i)=>{ const hasNext=i+1<base.length; if(mode==='all'||(mode==='outer'&&i===0))return radicalPin(L,hasNext); return {m:'skel'}; }); }
+function variantOf(tpl,pins){ const must0=$('contain').checked; const out=[]; const n=tpl.filter(l=>l.ch).length;
+  for(let i=0;i<n;i++){ const T=tpl[i]; const pin=(pins&&pins[i])||{m:'skel'}; const sk=T.skel||skel(layerTree(T)); const prev=out[i-1]; const need=(must0&&prev&&prev.slot!=null)?leafName(leaves(layerTree(prev))[prev.slot]):null;
+    if(pin.m==='keep'){ if(need&&!contains(T.ch,need))return null; out.push(Object.assign({},T,{adj:T.adj?Object.assign({},T.adj):null})); continue; }
+    const pname=pin.m==='part'?leafNamesOf(T.ch,T.depth)[pin.k]:null;
+    const rows=skelOptions(T.depth,need,new Set(out.map(l=>l.ch))).filter(r=>r.k===sk); if(!rows.length)return null; const hasNext=i+1<n; const N=hasNext?tpl[i+1]:null; const nsk=hasNext?(N.skel||skel(layerTree(N))):null;
+    const np=hasNext?((pins&&pins[i+1])||{m:'skel'}):null; const npn=np&&np.m==='part'?leafNamesOf(N.ch,N.depth)[np.k]:null;
+    // 次の層がこの葉の部品を含む字を（次の層の固定条件のもとで）引けるか
+    const nextOK=(name,ex)=>np.m==='keep'?contains(N.ch,name):skelOptions(N.depth,name,ex).some(r=>r.k===nsk&&(npn==null||r.chars.some(c=>leafNamesOf(c,N.depth)[np.k]===npn)));
+    let pool=rows[0].chars; if(pname!=null)pool=pool.filter(c=>leafNamesOf(c,T.depth)[pin.k]===pname); if(!pool.length)return null;
+    const cand=pool.slice().sort(()=>Math.random()-0.5).slice(0,pname!=null?40:12); let L=null;
     for(const c of cand){ const cL={depth:T.depth,skel:sk,ch:c,slot:null}; if(!hasNext){L=cL;break;} const slots=slotsOf(c,layerTree(cL)); let ok=slots.map((s,k)=>s.g?k:-1).filter(k=>k>=0);
-      if(must0){ const ex=new Set(out.map(l=>l.ch).concat([c])); ok=ok.filter(k=>skelOptions(tpl[i+1].depth,slots[k].name,ex).some(r=>r.k===nsk)); }
+      if(pname!=null&&pin.k!==T.slot)ok=ok.filter(k=>k!==pin.k); // 固定した部品は流し込み先にしない（見える側に残す）
+      if(must0){ const ex=new Set(out.map(l=>l.ch).concat([c])); ok=ok.filter(k=>nextOK(slots[k].name,ex)); }
       if(ok.length){ cL.slot=ok.includes(T.slot)?T.slot:ok[Math.floor(Math.random()*ok.length)]; L=cL; break; } }
     if(!L)return null; out.push(L); }
   return out; }
-let series=null; // {n, cells:[layers...], cur}
+let series=null; // {n, cells:[layers...], cur, pins:[pin...]}
 const copyLayers=ls=>ls.filter(l=>l.ch).map(l=>Object.assign({},l,{adj:l.adj?Object.assign({},l.adj):null}));
-function seriesCells(n,base){ const total=n*n; const cells=[copyLayers(base)]; const seen=new Set([cells[0].map(l=>l.ch).join('')]);
-  for(let tries=0;cells.length<total&&tries<80;tries++){ const v=variantOf(cells[0]); if(!v)continue; const key=v.map(l=>l.ch).join(''); if(seen.has(key))continue; seen.add(key); cells.push(v); }
+function seriesCells(n,base,pins){ const total=n*n; const cells=[copyLayers(base)]; const seen=new Set([cells[0].map(l=>l.ch).join('')]);
+  for(let tries=0;cells.length<total&&tries<80;tries++){ const v=variantOf(cells[0],pins); if(!v)continue; const key=v.map(l=>l.ch).join(''); if(seen.has(key))continue; seen.add(key); cells.push(v); }
   return cells; }
-function enterSeries(){ const n=+$('grid').value; const key=layers.filter(l=>l.ch).map(l=>l.ch).join('');
-  if(!(series&&series.n===n&&series.cells[0].map(l=>l.ch).join('')===key)){ series={n,cells:seriesCells(n,layers),cur:0}; } else { series.cells[0]=copyLayers(layers); series.cur=0; }
+const baseKey=ls=>ls.filter(l=>l.ch).map(l=>l.ch+(l.slot==null?'':l.slot)).join('');
+function enterSeries(){ const n=+$('grid').value; const base=copyLayers(layers);
+  if(!(series&&baseKey(series.cells[0])===baseKey(base))){ series={n,cells:null,cur:0,pins:presetPins(base,$('bind').value)}; series.cells=seriesCells(n,base,series.pins); }
+  else if(series.n!==n){ series.n=n; series.cells=seriesCells(n,series.cells[0],series.pins); series.cur=0; }
+  else { series.cells[0]=base; series.cur=0; }
   layers=series.cells[0]; sel=-1; renderSeries(); render(); }
+function reshuffle(){ series.cells=seriesCells(series.n,series.cells[0],series.pins); series.cur=0; layers=series.cells[0]; sel=-1; renderSeries(); render(); }
+const pinLabel=(L,p)=>p.m==='keep'?L.ch:p.m==='part'?leafNamesOf(L.ch,L.depth)[p.k]:'·';
 function leaveSeries(){ if(series){ layers=copyLayers(series.cells[0]); } sel=-1; }
 function thumbOf(k){ const keep=layers, ks=sel; layers=series.cells[k]; sel=-1; renderingThumb=true; render(); renderingThumb=false; const sv=$('stage').cloneNode(true); sv.querySelectorAll('.ui').forEach(x=>x.remove()); sv.removeAttribute('id'); layers=keep; sel=ks; return sv; }
 function renderSeries(){ const n=series.n, total=n*n; const g=$('sgrid'); g.innerHTML=''; g.style.gridTemplateColumns='repeat('+n+',1fr)';
   for(let k=0;k<total;k++){ let sv; if(series.cells[k]){ sv=thumbOf(k); } else { sv=document.createElementNS(NS,'svg'); sv.setAttribute('viewBox','0 0 10 10'); } sv.dataset.k=k; if(k===series.cur)sv.classList.add('cur'); sv.onclick=()=>{ if(!series.cells[k])return; series.cur=k; layers=series.cells[k]; sel=-1; renderSeries(); render(); }; g.appendChild(sv); }
-  $('status').textContent=series.cells.length<total?('series: '+series.cells.length+'/'+total):'series '+n+'×'+n;
-  // 層の一覧（選択だけ。部品の入れ替えはできない）
-  const box=$('layers'); box.innerHTML=''; const note=document.createElement('div'); note.className='hint'; note.style.margin='0 0 8px'; note.textContent='cell '+(series.cur+1)+' — 層を選んでドラッグ／ホイールで位置と大きさだけ調整'; box.appendChild(note);
-  layers.forEach((L,i)=>{ const row=document.createElement('div'); row.className='layer'+(i===sel?' sel':''); row.style.cursor='pointer'; row.innerHTML='<div class="lh"><b>layer '+(i+1)+'</b> <span style="font-size:18px;margin-left:8px">'+L.ch+'</span><span class="hint" style="margin-left:auto">'+(i===sel?'selected':'')+'</span></div>'; row.onclick=()=>{ sel=(sel===i)?-1:i; renderSeries(); render(); }; box.appendChild(row); }); }
+  const base=series.cells[0]; const fixed=series.pins.map((p,i)=>pinLabel(base[i],p)).join(' / ');
+  $('status').textContent=(series.cells.length<total?('series: '+series.cells.length+'/'+total+'（条件に合う字が少ない）'):'series '+n+'×'+n)+'  fix '+fixed;
+  // 層の一覧：fix で層ごとに何を固定するか選ぶ（cell 1 の字が基準）。層を選ぶと位置と大きさを調整できる
+  const box=$('layers'); box.innerHTML=''; const note=document.createElement('div'); note.className='hint'; note.style.margin='0 0 8px'; note.textContent='cell '+(series.cur+1)+' — fix で固定する部品を選ぶと全コマを引き直す。層を選んでドラッグ／ホイールで位置と大きさを調整'; box.appendChild(note);
+  layers.forEach((L,i)=>{ const B=base[i], p=series.pins[i]||{m:'skel'}; const row=document.createElement('div'); row.className='layer'+(i===sel?' sel':''); row.style.cursor='pointer'; row.innerHTML='<div class="lh"><b>layer '+(i+1)+'</b> <span style="font-size:18px;margin-left:8px">'+L.ch+'</span><span class="hint" style="margin-left:auto">'+(i===sel?'selected':'')+'</span></div>'; row.onclick=()=>{ sel=(sel===i)?-1:i; renderSeries(); render(); };
+    const fx=document.createElement('div'); fx.className='slots'; fx.append('fix: '); const hasNext=i+1<base.length;
+    const mk=(text,pin,title,on)=>{ const b=document.createElement('button'); b.textContent=text; b.title=title; if(on)b.className='on'; b.onclick=e=>{ e.stopPropagation(); series.pins[i]=pin; reshuffle(); }; fx.appendChild(b); return b; };
+    mk('骨格',{m:'skel'},'骨格だけ同じ。字は引き直す',p.m==='skel').classList.add('rnd');
+    leafNamesOf(B.ch,B.depth).forEach((nm,k)=>{ const b=mk(nm,{m:'part',k},(hasNext&&k===B.slot)?'この部品を含む字に限る（流し込み先なので見えない）':'同じ位置にこの部品を持つ字に限る',p.m==='part'&&p.k===k); if(hasNext&&k===B.slot)b.style.opacity='.55'; });
+    mk('字',{m:'keep'},'この層は字ごと固定',p.m==='keep').classList.add('rnd');
+    row.appendChild(fx); box.appendChild(row); }); }
 function updateThumb(){ if(MODE!=='series'||!series)return; const g=$('sgrid'); const old=g.children[series.cur]; if(!old)return; const sv=$('stage').cloneNode(true); sv.querySelectorAll('.ui').forEach(x=>x.remove()); sv.removeAttribute('id'); sv.dataset.k=series.cur; sv.classList.add('cur'); sv.onclick=old.onclick; g.replaceChild(sv,old); }
-$('gnew').onclick=()=>{ if(!series)return; const n=+$('grid').value; series={n,cells:seriesCells(n,series.cells[0]),cur:0}; layers=series.cells[0]; sel=-1; renderSeries(); render(); };
-$('gcell').onclick=()=>{ if(!series||series.cur===0){ $('status').textContent='cell 1 は元の作品（引き直せません）'; return; } const seen=new Set(series.cells.map(c=>c.map(l=>l.ch).join(''))); for(let t=0;t<40;t++){ const v=variantOf(series.cells[0]); if(v&&!seen.has(v.map(l=>l.ch).join(''))){ series.cells[series.cur]=v; break; } } layers=series.cells[series.cur]; sel=-1; renderSeries(); render(); };
-$('grid').onchange=()=>{ if(MODE==='series'){ series=null; enterSeries(); } };
+$('gnew').onclick=()=>{ if(!series)return; reshuffle(); };
+$('gcell').onclick=()=>{ if(!series||series.cur===0){ $('status').textContent='cell 1 は元の作品（引き直せません）'; return; } const seen=new Set(series.cells.map(c=>c.map(l=>l.ch).join(''))); for(let t=0;t<40;t++){ const v=variantOf(series.cells[0],series.pins); if(v&&!seen.has(v.map(l=>l.ch).join(''))){ series.cells[series.cur]=v; break; } } layers=series.cells[series.cur]; sel=-1; renderSeries(); render(); };
+$('grid').onchange=()=>{ if(MODE==='series')enterSeries(); };
+$('bind').onchange=()=>{ if(MODE!=='series'||!series)return; series.pins=presetPins(series.cells[0],$('bind').value); reshuffle(); };
 async function seriesSVG(){ if(!series)enterSeries(); const n=series.n, total=n*n, cells=series.cells;
   const saved=layers, keep=sel; sel=-1; const parts=[]; renderingThumb=true; for(const c of cells){ layers=c; render(); const sv=$('stage').cloneNode(true); sv.querySelectorAll('.ui').forEach(x=>x.remove()); sv.removeAttribute('id'); parts.push(sv); } renderingThumb=false; layers=saved; sel=keep; render();
   const W=+$('size').value, cw=W/n; const doc=document.createElementNS(NS,'svg'); doc.setAttribute('xmlns',NS); doc.setAttribute('width',W); doc.setAttribute('height',W); doc.setAttribute('viewBox','0 0 '+W+' '+W);

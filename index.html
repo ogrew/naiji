@@ -92,7 +92,7 @@ header{background:var(--bg)}
   </div>
   <div class="actions sub" id="autoctl"><label>layers <input id="an" type="number" min="1" max="8" value="4"></label> <button id="auto">⚄ New</button></div>
   <div class="actions sub" id="manctl" style="display:none"><button id="add">+ Layer</button> <button id="clear">Clear</button></div>
-  <div class="actions sub" id="serctl" style="display:none"><select id="grid"><option value="2">2×2</option><option value="3" selected>3×3</option></select> <button id="gnew">⚄ New</button> <button id="gcell" title="選択中のコマだけ引き直す">⚄ Cell</button> <span class="hint">export</span> <button id="gsvgbtn">SVG</button><button id="gpngbtn">PNG</button></div>
+  <div class="actions sub" id="serctl" style="display:none"><select id="grid"><option value="2">2×2</option><option value="3" selected>3×3</option></select> <label>fix <select id="bind" title="何を固定して引き直すか（層ごとの fix で個別に変えられる）。部首は「流し込み先でない側で、同じ位置に同じ部品を持つ字がいちばん多い部品」で近似"><option value="outer" selected>部首（外側の層）</option><option value="all">部首（全層）</option><option value="skel">骨格のみ</option></select></label> <button id="gnew">⚄ New</button> <button id="gcell" title="選択中のコマだけ引き直す">⚄ Cell</button> <span class="hint">export</span> <button id="gsvgbtn">SVG</button><button id="gpngbtn">PNG</button></div>
   <div id="sgrid"></div>
   <label id="adepthw" style="display:none">depth <select id="adepth"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option></select></label>
   <button id="autoadd" style="display:none">⚄ Add</button>
